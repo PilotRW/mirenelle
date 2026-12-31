@@ -5,11 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mirenelle — E-Commerce Retail Company</title>
   <script>
-    const locale = navigator.language || navigator.languages?.[0] || 'en';
-    if (/^de(?:-|$)/i.test(locale)) {
-      document.documentElement.lang = 'de';
-      document.title = 'Mirenelle — Onlinehandel aus Österreich';
+    const languageKey = 'mirenelle.language';
+    const englishTitle = document.title;
+
+    function preferredLanguage() {
+      try {
+        const saved = localStorage.getItem(languageKey);
+        if (saved === 'en' || saved === 'de') return saved;
+      } catch {
+        // Storage may be disabled in the browser.
+      }
+      const locale = navigator.language || navigator.languages?.[0] || 'en';
+      return /^de(?:-|$)/i.test(locale) ? 'de' : 'en';
     }
+
+    function setLanguage(language) {
+      document.documentElement.lang = language;
+      document.title = language === 'de' ? 'Mirenelle — Onlinehandel aus Österreich' : englishTitle;
+    }
+
+    setLanguage(preferredLanguage());
   </script>
   <link rel="icon" type="image/png" href="data:image/png;base64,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">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -65,6 +80,24 @@
       transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--dark); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .language-toggle:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 68px;
+      min-height: 40px;
+      border: 1px solid #D4D4CE;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--dark);
+      font: 500 12px 'Inter', sans-serif;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .language-toggle:hover { border-color: var(--accent-text); color: var(--accent-text); }
+    .language-toggle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
     .nav-cta {
       white-space: nowrap;
       font-size: 12px;
@@ -429,6 +462,7 @@
       nav { gap: 12px; padding: 0 16px 0 20px; }
       .logo-link { margin-right: auto; }
       .logo-img { width: min(45vw, 190px); }
+      .language-toggle:not([hidden]) { min-height: 44px; }
       .nav-cta { padding: 12px 16px; min-height: 44px; }
       .menu-toggle:not([hidden]) {
         order: 1;
@@ -474,7 +508,11 @@
     }
     @media (max-width: 480px) {
       nav { gap: 6px; padding-inline: 16px 8px; }
-      .nav-cta { padding-inline: 12px; letter-spacing: 0.04em; }
+      .logo-link { padding-right: 6px; }
+      .nav-actions { gap: 6px; }
+      .language-toggle:not([hidden]) { min-width: 44px; }
+      .language-toggle svg { display: none; }
+      .nav-cta { min-width: 100px; text-align: center; padding-inline: 12px; letter-spacing: 0.04em; }
       .hero, .section { padding: 44px 20px; }
       .hero { gap: 32px; }
       .hero-tag, .hero-title { margin-bottom: 20px; }
@@ -491,6 +529,8 @@
       .footer-links { column-gap: 14px; }
     }
     @media (max-width: 359px) {
+      nav { padding-inline: 10px 4px; gap: 4px; }
+      .nav-cta { min-width: 92px; padding-inline: 8px; }
       .cat-list { grid-template-columns: 1fr; }
       .cat-item { padding: 12px 16px; }
       .fact-row { flex-direction: column; align-items: start; gap: 4px; padding: 12px 0; }
@@ -519,13 +559,43 @@
       <li><a href="#what-we-do"><span lang="en">What we do</span><span lang="de">Was wir tun</span></a></li>
       <li><a href="#contact"><span lang="en">Contact</span><span lang="de">Kontakt</span></a></li>
     </ul>
-    <a href="#contact" class="nav-cta"><span lang="en">Get in touch</span><span lang="de">Kontakt</span></a>
+    <div class="nav-actions">
+      <button hidden type="button" class="language-toggle">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <circle cx="10" cy="10" r="8.5"/>
+          <ellipse cx="10" cy="10" rx="3.6" ry="8.5"/>
+          <path d="M1.5 10h17"/>
+        </svg>
+        <span lang="en">DE</span><span lang="de">EN</span>
+      </button>
+      <a href="#contact" class="nav-cta"><span lang="en">Get in touch</span><span lang="de">Kontakt</span></a>
+    </div>
   </nav>
   <script>
     const nav = document.querySelector('nav');
     const toggle = nav.querySelector('.menu-toggle');
-    toggle.hidden = false;
-    if (document.documentElement.lang === 'de') toggle.setAttribute('aria-label', 'Menü');
+    const languageToggle = nav.querySelector('.language-toggle');
+
+    function updateNavLabels() {
+      const german = document.documentElement.lang === 'de';
+      const label = german ? 'Auf Englisch wechseln (EN)' : 'Switch to German (DE)';
+      toggle.setAttribute('aria-label', german ? 'Menü' : 'Menu');
+      languageToggle.setAttribute('aria-label', label);
+      languageToggle.title = label;
+    }
+
+    updateNavLabels();
+    toggle.hidden = languageToggle.hidden = false;
+    languageToggle.addEventListener('click', () => {
+      const next = document.documentElement.lang === 'de' ? 'en' : 'de';
+      setLanguage(next);
+      updateNavLabels();
+      try {
+        localStorage.setItem(languageKey, next);
+      } catch {
+        // The switch still works for the current page without storage.
+      }
+    });
 
     const closeMenu = () => toggle.setAttribute('aria-expanded', 'false');
     toggle.addEventListener('click', () => {
